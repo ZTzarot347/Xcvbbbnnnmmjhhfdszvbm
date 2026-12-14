@@ -1,0 +1,19 @@
+{
+  "app": "Studio Software Offline",
+  "version": "7.0.0",
+  "language": "id",
+  "features": {
+    "html_code_reader": true,
+    "html_preview": true,
+    "security_scan": true,
+    "canvas_area_recording": true,
+    "full_screen_recording": false,
+    "offline_pwa": true
+  },
+  "recording": {
+    "output": "video/webm",
+    "capture_scope": "crop of #canvasStage from the selected browser tab",
+    "audio": false,
+    "browser_note": "Requires browser tab-capture permission; best supported on recent desktop Chromium."
+  }
+}
