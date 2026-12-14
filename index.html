@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="Studio Offline">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="Studio Software Offline untuk membaca, menguji, dan merekam area kanvas HTML.">
-<link rel="icon" type="image/png" href="icons/favicon-48.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>
 :root{--red:#d91a22;--bg:#0f1117;--panel:#171a23;--line:#272b38;--txt:#e6e8ee;--mut:#8b91a3;--grn:#3ddc84}
 *{box-sizing:border-box}
@@ -104,7 +104,7 @@ i.fo.can.cl::before{left:3px;top:2px;border-top:4px solid transparent;border-bot
 <label class="btn">Impor file<input type="file" id="f"></label>
 <button id="paste">Tempel kode</button>
 <button id="clr">Kosongkan</button>
-<button id="rec">Rekam layar</button>
+
 </header>
 <main>
 <div class="net" id="net" style="margin-bottom:10px"><i></i><span id="netTxt"></span></div>
@@ -159,7 +159,7 @@ i.fo.can.cl::before{left:3px;top:2px;border-top:4px solid transparent;border-bot
 <div class="card">
 <div class="warn">Area Kanvas menampilkan aplikasi HTML yang sedang dimuat. Untuk merekam area ini saja, browser meminta izin berbagi tab. Pilih tab Studio ini pada dialog berbagi. Rekaman dipotong sesuai kotak kanvas, bukan seluruh antarmuka Studio.</div>
 <div class="canvas-head"><b>Area Kanvas</b><span id="canvasState">Siap</span></div>
-<div id="canvasStage"><div id="canvasPlaceholder">Impor atau tempel file HTML untuk menampilkan isi di sini.</div></div>
+<div id="canvasStage"><div id="frameBox"></div><div id="canvasPlaceholder">Impor atau tempel file HTML untuk menampilkan isi di sini.</div></div>
 <div class="canvas-controls">
 <button id="canvasRec" class="btn2">Mulai rekam kanvas</button>
 <button id="canvasStop" class="btn2" disabled>Berhenti</button>
@@ -416,33 +416,10 @@ $('f').addEventListener('change',e=>{handleFiles(e.target.files);setTimeout(()=>
 $('paste').onclick=()=>{const t=prompt('Tempel seluruh kode di sini:');if(t&&t.trim())applySrc(t,'kode-tempel.html')};
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer&&e.dataTransfer.files.length)handleFiles(e.dataTransfer.files)});
-$('clr').onclick=()=>{clearInterval(timer);SRC='';NAME='';$('frame').srcdoc='';$('canvasStage').innerHTML='<div id="canvasPlaceholder">Impor atau tempel file HTML untuk menampilkan isi di sini.</div>';$('canvasStage').appendChild($('frameBox'));$('code').innerHTML='';$('typer').innerHTML='';setMode(false);if($('win').classList.contains('max'))toggleMax();$('empty').style.display='block';['kode','app','kanvas','aman'].forEach(k=>$('v-'+k).style.display='none')};
+$('clr').onclick=()=>{clearInterval(timer);SRC='';NAME='';$('frame').srcdoc='';$('code').innerHTML='';$('typer').innerHTML='';if(!$('canvasPlaceholder')){const ph=document.createElement('div');ph.id='canvasPlaceholder';ph.textContent='Impor atau tempel file HTML untuk menampilkan isi di sini.';$('canvasStage').appendChild(ph)}setMode(false);if($('win').classList.contains('max'))toggleMax();$('empty').style.display='block';['kode','app','kanvas','aman'].forEach(k=>$('v-'+k).style.display='none')};
 $('mode').onclick=()=>{if(!SRC)return;typing?run(true):run()};
 $('part').onchange=()=>run();
-$('reload').onclick=loadFrame;
 $('openCanvasTab').onclick=()=>show('kanvas');
-
-/* perekam layar */
-let mr=null,chunks=[];
-$('rec').onclick=async()=>{
-  if(mr&&mr.state==='recording'){mr.stop();return}
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){alert('Perekam layar tidak didukung di browser ini.');return}
-  try{
-    const st=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
-    chunks=[];mr=new MediaRecorder(st);
-    mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-    mr.onstop=()=>{
-      st.getTracks().forEach(t=>t.stop());
-      const a=document.createElement('a');
-      a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
-      a.download='rekaman-studio.webm';a.click();
-      $('rec').textContent='Rekam layar';$('rec').classList.remove('on');
-    };
-    st.getVideoTracks()[0].addEventListener('ended',()=>{if(mr&&mr.state==='recording')mr.stop()});
-    mr.start();$('rec').textContent='Stop rekam';$('rec').classList.add('on');
-  }catch(e){}
-};
-
 
 /* Rekam area kanvas saja: ambil stream tab yang dipilih, lalu crop #canvasStage. */
 let canvasDisplayStream=null,canvasRecorder=null,canvasChunks=[],canvasRAF=0,canvasVideo=null,canvasCapture=null;

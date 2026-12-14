@@ -1,5 +1,5 @@
-const CACHE_NAME = 'studio-software-offline-v7';
-const CORE = ['./','./index.html','./manifest.webmanifest','./manifest.json','./studio-config.json','./icons/icon-192.png','./icons/icon-512.png'];
+const CACHE_NAME = 'studio-software-offline-v8';
+const CORE = ['./index.html','./manifest.webmanifest','./manifest.json','./studio-config.json','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });

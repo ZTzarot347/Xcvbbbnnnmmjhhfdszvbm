@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Studio Software Offline",
   "short_name": "Studio Offline",
-  "description": "Studio offline untuk membaca, menguji, dan merekam area kanvas HTML.",
+  "description": "Studio Software Offline untuk membaca, menguji, dan merekam area kanvas HTML.",
   "lang": "id",
   "start_url": "./",
   "scope": "./",
